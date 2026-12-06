@@ -1,57 +1,75 @@
-# Jogo de Carros Animado - Flutter 🏎️💨
+# Jogo de Carros Animado — Flutter
 
-Este é um projeto desenvolvido como atividade acadêmica para a disciplina de **Desenvolvimento Mobile**. O objetivo deste aplicativo é demonstrar o domínio de conceitos avançados de UI no Flutter, com um foco profundo em Animações (Implícitas, Explícitas e Hero Transitions), Desenho Customizado (CustomPainter) e Material Design 3.
+Aplicativo Flutter com tema de corrida criado para praticar **animações** (implícitas, explícitas e Hero), **desenho customizado com `CustomPainter`** e **Material Design 3**. O jogador escolhe um carro na garagem e, na tela de corrida, liga o motor: o carro treme e a pista desliza em perspectiva.
+
+Projeto acadêmico: atividade da disciplina de **Desenvolvimento Mobile** do curso de Análise e Desenvolvimento de Sistemas.
+
+O projeto Flutter fica na pasta [`jogo_animado/`](jogo_animado).
+
+## Telas
+
+| Tela | O que faz |
+| --- | --- |
+| **Garagem** | Lista quatro carros (Turbo Vermelho, Bólido Azul, Relâmpago Amarelo e Tanque Verde). Ao tocar num card, ele se contrai e ganha borda e brilho na cor do carro; ao soltar, abre a tela de corrida |
+| **Corrida** | Mostra o carro escolhido sobre uma pista desenhada em perspectiva, um painel "Desempenho do Veículo" com as barras de Velocidade Máxima e Aceleração Média, e o botão **Iniciar corrida / Parar corrida** |
+
+## Animações e recursos visuais
+
+| Recurso | Onde | Como foi feito |
+| --- | --- | --- |
+| **Animação implícita** | Cards da garagem | `AnimatedContainer` (150 ms, `Curves.easeInOut`) que muda padding, borda e sombra conforme o toque, controlado por `GestureDetector` (`onTapDown`, `onTapUp`, `onTapCancel`) |
+| **Hero** | Garagem → Corrida | O ícone de cada carro usa um `Hero` com tag própria (`car_image_<id>`), e a transição entre as telas o leva de um lugar para o outro |
+| **Animação explícita** | Motor do carro | `AnimationController` de 100 ms com `CurvedAnimation` e `Tween` de -1 a 1, repetido em vai e vem; um `AnimatedBuilder` aplica `Transform.translate` (até 3 px na horizontal e 1,5 px na vertical), gerando o tremor do motor |
+| **Pista animada** | Fundo da corrida | Segundo `AnimationController` (300 ms, em repetição) que alimenta o `TrackPainter` |
+| **CustomPainter** | Pista | `TrackPainter` desenha no `Canvas` a pista em perspectiva e a faixa central tracejada, que desce continuamente enquanto a corrida está ativa |
+| **Botão reativo** | Corrida | `AnimatedBuilder` troca o ícone (play/stop) e o texto do `FilledButton` conforme o estado do controller |
+
+Os dois `AnimationController` usam `TickerProviderStateMixin` e são liberados no `dispose()`.
+
+## Conceitos de Flutter praticados
+
+- Animações implícitas, explícitas e Hero
+- `CustomPainter` com `shouldRepaint` e recorte de área (`clipRect`)
+- Material 3: `useMaterial3`, `ColorScheme.fromSeed` em tema escuro, `FilledButton` e `surfaceContainerHighest`
+- Widget reutilizável `CarStatBar` (nome, valor e cor), usado duas vezes na tela de corrida
+- Navegação com `Navigator.push` passando o carro selecionado
+- Organização em pastas por responsabilidade
+
+## Estrutura
+
+```
+jogo_animado/lib/
+├── main.dart                  # App, tema Material 3 escuro
+├── models/
+│   └── car.dart               # Modelo Car e lista dos 4 carros
+├── painters/
+│   └── track_painter.dart     # Desenho da pista (CustomPainter)
+├── screens/
+│   ├── garage_screen.dart     # Garagem (animação implícita + Hero)
+│   └── racing_screen.dart     # Corrida (animação explícita + pista)
+└── widgets/
+    └── car_stat_bar.dart      # Barra de atributo reutilizável
+```
+
+## Como rodar
+
+Pré-requisito: [Flutter](https://docs.flutter.dev/get-started/install) instalado e um emulador, aparelho ou desktop configurado.
+
+```bash
+git clone https://github.com/JhonathannHenrique/JogoAnimado-Flutter.git
+cd JogoAnimado-Flutter/jogo_animado
+flutter pub get
+flutter run
+```
+
+Para a análise estática do código:
+
+```bash
+flutter analyze
+```
+
+O app usa apenas o SDK do Flutter (sem pacotes externos além do `cupertino_icons`).
 
 ---
 
-## 📸 Estrutura das Telas
-
-O aplicativo possui arquitetura enxuta e está dividido em duas telas principais focadas no universo automobilístico:
-
-1. **Garagem (Lista de Carros)**: Onde o jogador pode visualizar os "Bólidos" disponíveis. Ao interagir fisicamente tocando nos cards, o carro ganha um brilho especial indicando a seleção.
-2. **Corrida / Detalhes**: Tela focada no carro selecionado, apresentando painéis estatísticos reaproveitáveis de velocidade e aceleração. Ao acionar o botão principal, o visual ganha vida com uma pista deslizando em perspectiva infinita e o motor do carro tremendo através de uma animação constante.
-
----
-
-## 🎯 Requisitos Técnicos Cumpridos
-
-Todos os requisitos solicitados na documentação e propostas de código estrutural foram perfeitamente implementados:
-
-- **Material Design 3**: Implementação global do `useMaterial3: true` usando um `ColorScheme.fromSeed(seedColor: Colors.blueAccent)` configurado em tema sombrio (ideal para jogos). A UI usa recursos como botões modernos (`FilledButton`) e Cartões estilizados (`surfaceContainerHighest`). 
-- **Estruturação de Pastas**: Código rigorosamente separado (`models`, `widgets`, `screens`, `painters`) para melhor manutenção e injeção de dependências.
-- **Widgets Reutilizáveis (Customizado)**: Criação do widget `CarStatBar` que recebe parâmetros cruzados (`name`, `value`, `color`) via construtores constantes garantindo altíssima performance. Usado ao menos duas vezes para "Velocidade Média" e "Aceleração".
-- **Livre de Warnings**: Todo o código foi validado através dos Lintings do Flutter utilizando `flutter analyze`.
-
-### 🎥 Animações Implementadas
-
-Este é o coração visual do aplicativo. Diferentes tipos de arquiteturas de transição do Flutter foram utilizadas no jogo:
-
-- **Animação Implícita (Garagem)**: Utilização do poderoso `AnimatedContainer` encapsulando componentes que aguardam os ganchos do usuário. Um toque no carro redimensiona os fundos e altera as cores da borda instantaneamente, gerando feedback háptico-visual e "Neon effects".
-- **Hero Animation**: Os componentes de desenho dos veículos ganharam `Heroes` linkando a *Garagem* e a *Corrida*. A transição de escala de forma esférica entre cenários é majestosa, passando a sensação de ser um componente único.
-- **Animação Explícita (Motor do Carro)**: Animações de quadro-a-quadro matemáticas com o `AnimationController`. Utilizando métodos unificados do `TickerProviderStateMixin`, usamos um controlador matemático de tempo que ativa `Curves` com senooidalidade (`Tween`) para fazer a carcaça do carro apresentar um forte "tremor de força bruta de motor" na tela. Garantido o não-vazamento de memória usando os métodos estritos `dispose()`.
-- **(Bônus) CustomPainter**: Incorporado o `TrackPainter` no sub-background que desenha, na mão do próprio framework em Canvas, a pista inteira com geometria simples mas efetiva. Ele conta com faixas centrais que foram linkadas ao tempo de Animações Explícitas, descendo infinitamente contra a tela criando a ilusão ótica de "asfalto em alta velocidade"!
-
----
-
-## 🚀 Como Rodar o Projeto
-
-**Pré-requisitos**: Possuir o framework do [Flutter / Dart](https://flutter.dev) devidamente instalados no computador e um emulador funcional (Android/iOS) ou macOS de alvo pronto.
-
-**Passos para Execução**:
-
-1. Faça o clone ou baixe este projeto localmente na sua máquina.
-2. Abra a interface de terminal (linha de comando) na raiz do projeto `jogo_animado`.
-3. Instale/atualize suas dependências (caso precise) rodando o comando:
-   ```bash
-   flutter pub get
-   ```
-4. Para realizar a checagem automática e comprovar a estabilidade do código perante o Linting (SEM AVISOS/ERROS), rode:
-   ```bash
-   flutter analyze
-   ```
-5. Para testar ativamente a aplicação, rode e selecione seu dispositivo:
-   ```bash
-   flutter run
-   ```
-
-Aproveite a Corrida! 🏎️🏁
+**Autor:** Jhonathan Henrique · [jhonathanhenrique.com.br](https://jhonathanhenrique.com.br) · [LinkedIn](https://www.linkedin.com/in/jhonathannhenrique/)
